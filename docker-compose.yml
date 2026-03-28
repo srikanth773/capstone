@@ -1,0 +1,36 @@
+version: '3.8'
+services:
+    mysql:
+        image: mysql:8.0
+        container_name: ecommerce-mysql
+        restart: always
+        environment:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: ecommerce
+        poorts:
+          - "3306:3306"
+        volumes:
+          - mysql_data:/var/lib/mysql
+
+    backend:
+        build: ./backend
+        container_name: ecommerce-backend
+        poorts:
+          - "8080:8080"
+        environment:
+          SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ecommerce?
+          SPRING_DATASOURCE_USERNAME: root
+          SPRING_DATASOURCE_PASSWORD: root
+        depends_On:
+          - mysql
+    
+    frontend:
+        build: ./frontend
+        container_name: ecommerce-frontend
+        poorts:
+          - "4200:4200"
+        depends_On:
+          - backend
+
+volumes:
+  mysql_data:
